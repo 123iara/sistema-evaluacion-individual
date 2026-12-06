@@ -43,26 +43,13 @@ def crear_matriz_notas():
 
 def buscar_notas_estudiante(dni):
     resultados = []
-
-    # Buscamos el nombre del alumno por referencia para mostrarlo
-    if dni in estudiantes:
-        datos_est = estudiantes[dni]
-        resultados.append(f"Estudiante: {datos_est['nombre']} {datos_est['apellido']}")
-    else:
-        resultados.append(f"DNI {dni} no encontrado en el sistema principal.")
-
-    resultados.append("----------------------------------")
-
+    """Devuelve las materias y notas asociadas al DNI indicado."""
     for nombre_materia in materias:
         alumnos = materias[nombre_materia]["alumnos"]
 
         for alumno in alumnos:
             if alumno["dni"] == dni:
-                # Agregamos la información de la cursada a la lista de resultados
-                resultados.append([
-                    nombre_materia,
-                    alumno["notas"]
-                ])
+                resultados.append([nombre_materia, alumno["notas"]])    
 
     return resultados
 
