@@ -12,7 +12,17 @@ ARCHIVO_ESTUDIANTES = CARPETA_DATOS / "estudiantes.csv"
 ARCHIVO_MATERIAS = CARPETA_DATOS / "materias.json"
 ARCHIVO_ROLES = CARPETA_DATOS / "roles.json"
 
+def agregar_estudiante_csv(dni, estudiante):
+    CARPETA_DATOS.mkdir(exist_ok=True)
 
+    if not ARCHIVO_ESTUDIANTES.exists():
+        with open(ARCHIVO_ESTUDIANTES, "w", encoding="utf-8") as archivo:
+            archivo.write("dni,legajo,nombre,apellido\n")
+
+    with open(ARCHIVO_ESTUDIANTES, "a", encoding="utf-8") as archivo:
+        archivo.write(
+            f"{dni},{estudiante['legajo']},{estudiante['nombre']},{estudiante['apellido']}\n"
+        )
 
 def guardar_datos():
     """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""

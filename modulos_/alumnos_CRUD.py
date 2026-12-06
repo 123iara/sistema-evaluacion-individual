@@ -1,7 +1,7 @@
 # Crear, Leer, Actualizar y Borrar (CRUD) de alumnos
 import re
 from datos_generales.memoria import estudiantes
-from datos_generales.persistencia import guardar_datos
+from datos_generales.persistencia import guardar_datos, agregar_estudiante_csv
 
 # Función para limpiar espacios y poner Mayúscula Inicial (lambda)
 formatear_nombre = lambda texto: str(texto).strip().title()
@@ -54,7 +54,7 @@ def crear_estudiante(dni, nombre, apellido):
 
     try:
         # Llamamos a persistencia para que actualice el CSV
-        guardar_datos()
+        agregar_estudiante_csv(dni, estudiantes[dni])
         return True, f"Estudiante {nombre} registrado con éxito."
     except Exception as e:
         return False, f"Error al guardar los datos: {e}"
