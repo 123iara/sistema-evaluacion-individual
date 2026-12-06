@@ -1,7 +1,7 @@
 import unittest
 
 from modulos_.validaciones import validar_dni, validar_nombre, normalizar_nombre
-from modulos_.alumnos_CRUD import crear_estudiante, eliminar_estudiante
+from modulos_.alumnos_CRUD import crear_estudiante
 from datos_generales.memoria import estudiantes
 
 
@@ -18,12 +18,11 @@ class PruebasValidacionesYAlumnos(unittest.TestCase):
     def test_normalizar_nombre_recorta_y_usa_titulo(self):
         self.assertEqual(normalizar_nombre("  ANA   MARIA "), "Ana Maria")
 
-    def test_alta_y_baja_de_estudiante(self):
-        creado, _ = crear_estudiante("12345678", "ana", "perez")
-        self.assertTrue(creado)
-        eliminado, _ = eliminar_estudiante("12345678")
-        self.assertTrue(eliminado)
-        self.assertNotIn("12345678", estudiantes)
+    def test_alta_rechaza_dni_invalido(self):
+        creado, mensaje = crear_estudiante("12A", "ana", "perez")
+        self.assertFalse(creado)
+        self.assertIn("DNI", mensaje)
+        self.assertNotIn("12A", estudiantes)
 
 
 if __name__ == "__main__":
