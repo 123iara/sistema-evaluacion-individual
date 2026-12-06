@@ -6,8 +6,8 @@ from modulos_.estadisticas import (
     estadisticas_generales, 
     suma_recursiva,      
     maximo_recursivo,    
-    materias
 )
+from datos_generales.memoria import materias
 
 class PruebasEstadisticas(unittest.TestCase):
     def setUp(self):
