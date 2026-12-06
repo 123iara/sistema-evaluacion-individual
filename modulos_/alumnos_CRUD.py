@@ -1,6 +1,6 @@
 # Crear, Leer, Actualizar y Borrar (CRUD) de alumnos
 import re
-from datos_generales.memoria import estudiantes
+from datos_generales.memoria import estudiantes, materias
 from datos_generales.persistencia import (
     guardar_datos,
     agregar_estudiante_csv,
@@ -103,18 +103,24 @@ def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
         return False, f"Error al guardar los datos: {error}"
 # DELETE Estudiante
 def eliminar_estudiante(dni_borrar):
-    if dni_borrar in estudiantes:
-        # Borramos del diccionario
+    if dni_borrar not in estudiantes:
+        return False, f"Estudiante con DNI {dni_borrar} no encontrado."
+
+    try:
         del estudiantes[dni_borrar]
-        try:
-            guardar_datos()
-            return True, f"Estudiante con DNI {dni_borrar} eliminado del sistema."
-        except Exception as e:
-            return False, f"Error al guardar los datos: {e}"
-            
-    return False, f"Estudiante con DNI {dni_borrar} no encontrado."
 
+        for materia in materias.values():
+            materia["alumnos"] = [
+                alumno for alumno in materia["alumnos"]
+                if alumno["dni"] != dni_borrar
+            ]
 
+        guardar_datos()
+        return True, f"Estudiante con DNI {dni_borrar} eliminado del sistema."
+
+    except Exception as error:
+        return False, f"Error al guardar los datos: {error}"
+        
 # Funciones lambda (ahora lee directamente del diccionario)
 def filtrar_estudiantes_por_apellido(letra_inicial):
     """Devuelve una lista de alumnos cuyo apellido inicia con una letra específica."""
