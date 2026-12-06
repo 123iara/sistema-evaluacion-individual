@@ -52,7 +52,7 @@ def modificar_estudiante_csv(dni, nuevo_nombre, nuevo_apellido):
         os.remove(archivo_auxiliar)
 
     return encontrado
-    
+
 def guardar_datos():
     """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""
     try:
@@ -83,7 +83,26 @@ def guardar_datos():
     except (TypeError, ValueError) as error:
         print("Error: Los datos no tienen un formato válido:", error)
         raise
+    
+def guardar_materias():
+    """Guarda las materias y sus notas en el archivo JSON."""
+    try:
+        CARPETA_DATOS.mkdir(exist_ok=True)
 
+        with ARCHIVO_MATERIAS.open("w", encoding="utf-8") as archivo:
+            json.dump(materias, archivo, ensure_ascii=False, indent=2)
+
+    except PermissionError:
+        print("Error: No tiene permisos para guardar las materias.")
+        raise
+
+    except OSError as error:
+        print("Error al guardar las materias:", error)
+        raise
+
+    except (TypeError, ValueError) as error:
+        print("Error: Los datos de materias no tienen un formato válido:", error)
+        raise
 
 
 def cargar_datos():

@@ -19,7 +19,7 @@ def agregar_nota(nombre_materia, dni, nota):
         for alumno in materias.get(nombre_materia, {}).get("alumnos", []):
             if alumno["dni"] == dni:
                 alumno["notas"].append(nota)
-                guardar_datos()
+                guardar_materias()
                 return True, "Nota agregada correctamente."
 
         return False, "Alumno no encontrado en esta materia."
@@ -58,7 +58,7 @@ def modificar_nota(nombre_materia, dni, indice, nueva_nota):
                     raise IndexError("Índice de nota incorrecto.")
 
                 alumno["notas"][indice] = nueva_nota
-                guardar_datos()
+                guardar_materias()
                 return True, "Nota modificada."
 
         return False, "Alumno no encontrado."
@@ -72,7 +72,7 @@ def eliminar_nota(nombre_materia, dni, indice):
         if alumno["dni"] == dni:
             if 0 <= indice < len(alumno["notas"]):
                 del alumno["notas"][indice]
-                guardar_datos()
+                guardar_materias()
                 return True, "Nota eliminada."
             return False, "Índice de nota incorrecto."
     return False, "Alumno no encontrado."
