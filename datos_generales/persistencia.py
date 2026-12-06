@@ -2,6 +2,7 @@
 
 import csv
 import json
+import os
 from pathlib import Path
 
 from datos_generales.memoria import ROLES, estudiantes, materias
@@ -23,7 +24,35 @@ def agregar_estudiante_csv(dni, estudiante):
         archivo.write(
             f"{dni},{estudiante['legajo']},{estudiante['nombre']},{estudiante['apellido']}\n"
         )
+def modificar_estudiante_csv(dni, nuevo_nombre, nuevo_apellido):
+    CARPETA_DATOS.mkdir(exist_ok=True)
+    archivo_auxiliar = CARPETA_DATOS / "estudiantes_temp.csv"
+    encontrado = False
 
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as original:
+        with open(archivo_auxiliar, "w", encoding="utf-8") as auxiliar:
+            encabezado = original.readline()
+            auxiliar.write(encabezado)
+
+            for linea in original:
+                datos = linea.strip().split(",")
+
+                if datos[0] == dni:
+                    auxiliar.write(
+                        f"{dni},{datos[1]},{nuevo_nombre},{nuevo_apellido}\n"
+                    )
+                    encontrado = True
+                else:
+                    auxiliar.write(linea)
+
+    if encontrado:
+        os.remove(ARCHIVO_ESTUDIANTES)
+        os.rename(archivo_auxiliar, ARCHIVO_ESTUDIANTES)
+    else:
+        os.remove(archivo_auxiliar)
+
+    return encontrado
+    
 def guardar_datos():
     """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""
     try:

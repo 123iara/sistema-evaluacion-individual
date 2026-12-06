@@ -1,7 +1,11 @@
 # Crear, Leer, Actualizar y Borrar (CRUD) de alumnos
 import re
 from datos_generales.memoria import estudiantes
-from datos_generales.persistencia import guardar_datos, agregar_estudiante_csv
+from datos_generales.persistencia import (
+    guardar_datos,
+    agregar_estudiante_csv,
+    modificar_estudiante_csv
+)
 
 # Función para limpiar espacios y poner Mayúscula Inicial (lambda)
 formatear_nombre = lambda texto: str(texto).strip().title()
@@ -71,23 +75,32 @@ def buscar_estudiante_por_dni(dni):
 def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
     if not validar_nombre_apellido(nuevo_nombre) or not validar_nombre_apellido(nuevo_apellido):
         return False, "Error: El nombre y apellido solo pueden contener letras."
-    
-    if dni in estudiantes:
-        # Actualizamos en el diccionario
-        estudiantes[dni]["nombre"] = formatear_nombre(nuevo_nombre)
-        estudiantes[dni]["apellido"] = formatear_nombre(nuevo_apellido)
-        # Opcional: Actualizar el usuario también basado en el nuevo nombre
-        estudiantes[dni]["usuario"] = (estudiantes[dni]["nombre"][0:1] + estudiantes[dni]["apellido"]).lower().replace(" ", "")
-        
-        try:
-            guardar_datos()
-            return True, f"Datos del DNI {dni} actualizados con éxito."
-        except Exception as e:
-            return False, f"Error al guardar los datos: {e}"
-            
-    return False, f"Estudiante con DNI {dni} no encontrado."
 
+    if dni not in estudiantes:
+        return False, f"Estudiante con DNI {dni} no encontrado."
 
+    nombre_formateado = formatear_nombre(nuevo_nombre)
+    apellido_formateado = formatear_nombre(nuevo_apellido)
+
+    try:
+        encontrado = modificar_estudiante_csv(
+            dni, nombre_formateado, apellido_formateado
+        )
+
+        if not encontrado:
+            return False, f"Estudiante con DNI {dni} no encontrado."
+
+        estudiantes[dni]["nombre"] = nombre_formateado
+        estudiantes[dni]["apellido"] = apellido_formateado
+        estudiantes[dni]["usuario"] = (
+            estudiantes[dni]["nombre"][0:1]
+            + estudiantes[dni]["apellido"]
+        ).lower().replace(" ", "")
+
+        return True, f"Datos del DNI {dni} actualizados con éxito."
+
+    except Exception as error:
+        return False, f"Error al guardar los datos: {error}"
 # DELETE Estudiante
 def eliminar_estudiante(dni_borrar):
     if dni_borrar in estudiantes:
