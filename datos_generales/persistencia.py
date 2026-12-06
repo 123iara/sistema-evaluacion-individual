@@ -53,6 +53,32 @@ def modificar_estudiante_csv(dni, nuevo_nombre, nuevo_apellido):
 
     return encontrado
 
+def eliminar_estudiante_csv(dni):
+    CARPETA_DATOS.mkdir(exist_ok=True)
+    archivo_auxiliar = CARPETA_DATOS / "estudiantes_temp.csv"
+    encontrado = False
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as original:
+        with open(archivo_auxiliar, "w", encoding="utf-8") as auxiliar:
+            encabezado = original.readline()
+            auxiliar.write(encabezado)
+
+            for linea in original:
+                datos = linea.strip().split(",")
+
+                if datos[0] == dni:
+                    encontrado = True
+                else:
+                    auxiliar.write(linea)
+
+    if encontrado:
+        os.remove(ARCHIVO_ESTUDIANTES)
+        os.rename(archivo_auxiliar, ARCHIVO_ESTUDIANTES)
+    else:
+        os.remove(archivo_auxiliar)
+
+    return encontrado
+    
 def guardar_datos():
     """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""
     try:

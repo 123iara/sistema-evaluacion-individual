@@ -2,9 +2,10 @@
 import re
 from datos_generales.memoria import estudiantes, materias
 from datos_generales.persistencia import (
-    guardar_datos,
     agregar_estudiante_csv,
-    modificar_estudiante_csv
+    modificar_estudiante_csv,
+    eliminar_estudiante_csv,
+    guardar_materias
 )
 
 # Función para limpiar espacios y poner Mayúscula Inicial (lambda)
@@ -107,6 +108,11 @@ def eliminar_estudiante(dni_borrar):
         return False, f"Estudiante con DNI {dni_borrar} no encontrado."
 
     try:
+        encontrado = eliminar_estudiante_csv(dni_borrar)
+
+        if not encontrado:
+            return False, f"Estudiante con DNI {dni_borrar} no encontrado en el CSV."
+
         del estudiantes[dni_borrar]
 
         for materia in materias.values():
@@ -115,13 +121,12 @@ def eliminar_estudiante(dni_borrar):
                 if alumno["dni"] != dni_borrar
             ]
 
-        guardar_datos()
+        guardar_materias()
         return True, f"Estudiante con DNI {dni_borrar} eliminado del sistema."
 
     except Exception as error:
         return False, f"Error al guardar los datos: {error}"
         
-# Funciones lambda (ahora lee directamente del diccionario)
 def filtrar_estudiantes_por_apellido(letra_inicial):
     """Devuelve una lista de alumnos cuyo apellido inicia con una letra específica."""
     todos = list(estudiantes.values())
