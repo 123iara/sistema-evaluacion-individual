@@ -1,7 +1,5 @@
 from functools import reduce
-
-# Variable global interna para mantener compatibilidad con los tests y el sistema
-materias = {}
+from datos_generales.memoria import materias
 
 
 def suma_recursiva(valores):
