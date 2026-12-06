@@ -3,9 +3,6 @@
     "alumnos": [
       {
         "dni": "46755921",
-        "legajo": 1,
-        "nombre": "Eugenia Perez",
-        "apellido": "Ortega",
         "notas": [
           7.0
         ]

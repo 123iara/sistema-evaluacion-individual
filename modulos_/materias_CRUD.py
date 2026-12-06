@@ -2,8 +2,7 @@
 
 
 from datos_generales.memoria import materias, estudiantes
-from datos_generales.persistencia import guardar_datos
-
+from datos_generales.persistencia import guardar_materias
 def crear_materia(nombre):
     nombre = nombre.strip().capitalize()
     if nombre in materias:
@@ -54,13 +53,9 @@ def agregar_alumno_materia(nombre_materia, dni):
         return False, "El estudiante ya está inscripto en esta materia."
 
     # AGREGAR EL ESTUDIANTE A LA MATERIA
-    estudiante = estudiantes[dni]
     nuevo_alumno = {
         "dni": dni,
-        "legajo": estudiante["legajo"],
-        "nombre": estudiante["nombre"],
-        "apellido": estudiante["apellido"],
-        "notas": [] 
+        "notas": []
     }
     materias[nombre_materia]["alumnos"].append(nuevo_alumno)
     guardar_materias()
@@ -68,6 +63,24 @@ def agregar_alumno_materia(nombre_materia, dni):
 
 #LISTA ALUMNOS POR MATERIA
 def obtener_alumnos_materia(nombre_materia):
-    if nombre_materia in materias:
-        return materias[nombre_materia]["alumnos"]
-    return []
+    if nombre_materia not in materias:
+        return []
+
+    alumnos_materia = materias[nombre_materia]["alumnos"]
+    alumnos_completos = []
+
+    for alumno in alumnos_materia:
+        dni = alumno["dni"]
+        estudiante = estudiantes[dni]
+
+        alumno_mostrado = {
+            "dni": dni,
+            "legajo": estudiante["legajo"],
+            "nombre": estudiante["nombre"],
+            "apellido": estudiante["apellido"],
+            "notas": alumno["notas"]
+        }
+
+        alumnos_completos.append(alumno_mostrado)
+
+    return alumnos_completos

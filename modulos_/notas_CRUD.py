@@ -1,8 +1,7 @@
 #Crear, Leer, Actualizar y Borrar notas de alumnos en materias
 
 from datos_generales.memoria import materias
-from datos_generales.persistencia import guardar_datos
-
+from datos_generales.persistencia import guardar_materias
 #NOTAS POR MATERIA
 
 def agregar_nota(nombre_materia, dni, nota):

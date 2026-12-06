@@ -88,7 +88,18 @@ def guardar_materias():
     """Guarda las materias y sus notas en el archivo JSON."""
     try:
         CARPETA_DATOS.mkdir(exist_ok=True)
+        for materia in materias.values():
+            alumnos_actualizados = []
 
+            for alumno in materia["alumnos"]:
+                if alumno["dni"] in estudiantes:
+                    alumno_actualizado = {
+                        "dni": alumno["dni"],
+                        "notas": alumno["notas"]
+                    }
+                    alumnos_actualizados.append(alumno_actualizado)
+
+            materia["alumnos"] = alumnos_actualizados
         with ARCHIVO_MATERIAS.open("w", encoding="utf-8") as archivo:
             json.dump(materias, archivo, ensure_ascii=False, indent=2)
 
