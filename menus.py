@@ -140,7 +140,7 @@ def mostrar_matriz_notas():
 
     matriz = crear_matriz_notas()
 
-    if len(matriz) == 0:
+    if len(matriz) == 1:
         print("No hay calificaciones registradas.")
     else:
         for fila in matriz:
