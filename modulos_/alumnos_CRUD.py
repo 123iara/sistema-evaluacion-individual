@@ -1,6 +1,6 @@
 # Crear, Leer, Actualizar y Borrar (CRUD) de alumnos
 import re
-from datos_generales.memoria import estudiantes, materias
+from datos_generales.memoria import materias
 from datos_generales.persistencia import (
     agregar_estudiante_csv,
     modificar_estudiante_csv,
@@ -126,9 +126,7 @@ def eliminar_estudiante(dni_borrar):
 
         if not encontrado:
             return False, f"Estudiante con DNI {dni_borrar} no encontrado en el CSV."
-
-        if dni_borrar in estudiantes:
-            del estudiantes[dni_borrar]
+        
         for materia in materias.values():
             materia["alumnos"] = [
                 alumno for alumno in materia["alumnos"]
