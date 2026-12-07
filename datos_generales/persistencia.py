@@ -112,37 +112,6 @@ def obtener_siguiente_legajo_csv():
                 legajo_mayor = legajo
 
     return legajo_mayor + 1
-
-def guardar_materias():
-    """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""
-    try:
-        CARPETA_DATOS.mkdir(exist_ok=True)
-
-        with ARCHIVO_ESTUDIANTES.open("w", newline="", encoding="utf-8") as archivo:
-            escritor = csv.writer(archivo)
-            escritor.writerow(["dni", "legajo", "nombre", "apellido"])
-            for dni, estudiante in estudiantes.items():
-                escritor.writerow([
-                    dni, estudiante["legajo"], estudiante["nombre"], estudiante["apellido"]
-                ])
-
-        with ARCHIVO_MATERIAS.open("w", encoding="utf-8") as archivo:
-            json.dump(materias, archivo, ensure_ascii=False, indent=2)
-
-        with ARCHIVO_ROLES.open("w", encoding="utf-8") as archivo:
-            json.dump(ROLES, archivo, ensure_ascii=False, indent=2)
-
-    except PermissionError:
-        print("Error: No tiene permisos para guardar los archivos.")
-        raise
-
-    except OSError as error:
-        print("Error al guardar los archivos:", error)
-        raise
-
-    except (TypeError, ValueError) as error:
-        print("Error: Los datos no tienen un formato válido:", error)
-        raise
     
 def guardar_materias():
     """Guarda las materias y sus notas en el archivo JSON."""
