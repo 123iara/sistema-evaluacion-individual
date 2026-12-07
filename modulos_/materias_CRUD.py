@@ -2,7 +2,7 @@
 
 
 from datos_generales.memoria import materias
-from datos_generales.persistencia import cargar_datos, ARCHIVO_ESTUDIANTES
+from datos_generales.persistencia import guardar_materias, buscar_estudiante_csv
 def crear_materia(nombre):
     nombre = nombre.strip().capitalize()
     if nombre in materias:
