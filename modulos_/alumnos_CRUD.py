@@ -81,7 +81,7 @@ def crear_estudiante(dni, nombre, apellido):
         # Llamamos a persistencia para que actualice el CSV
         agregar_estudiante_csv(dni, estudiante)
         return True, f"Estudiante {nombre} registrado con éxito."
-    except Exception as e:
+    except (PermissionError, OSError) as e:
         return False, f"Error al guardar los datos: {e}"
 
 
@@ -115,7 +115,7 @@ def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
 
         return True, f"Datos del DNI {dni} actualizados con éxito."
 
-    except Exception as error:
+    except (PermissionError, OSError) as error:
         return False, f"Error al guardar los datos: {error}"
 # DELETE Estudiante
 def eliminar_estudiante(dni_borrar):
@@ -136,7 +136,7 @@ def eliminar_estudiante(dni_borrar):
         guardar_materias()
         return True, f"Estudiante con DNI {dni_borrar} eliminado del sistema."
 
-    except Exception as error:
+    except (PermissionError, OSError) as error:
         return False, f"Error al guardar los datos: {error}"
 
 def filtrar_estudiantes_por_apellido(letra_inicial):

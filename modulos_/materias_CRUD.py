@@ -1,16 +1,20 @@
 #Crear, Leer, Actualizar y Borrar (CRUD) de materias
 
-
+from modulos_.validaciones import validar_nombre
 from datos_generales.memoria import materias
 from datos_generales.persistencia import guardar_materias, buscar_estudiante_csv
 def crear_materia(nombre):
     nombre = nombre.strip().capitalize()
+
+    if not validar_nombre(nombre):
+        return False, "El nombre de la materia solo puede contener letras."
+
     if nombre in materias:
         return False, "La materia ya existe."
     materias[nombre] = {"alumnos": []}
     guardar_materias()
     return True, "Materia creada con éxito."
-
+    
 def listar_materias():
     return list(materias.keys())
 
