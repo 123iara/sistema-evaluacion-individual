@@ -29,8 +29,26 @@ def validar_nombre_apellido(texto):
 # FUNCIONES CRUD:
 
 def obtener_todos_estudiantes():
-    # Ahora simplemente devolvemos el diccionario en memoria
-    return estudiantes
+    todos = {}
+
+    if not ARCHIVO_ESTUDIANTES.exists():
+        return todos
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as archivo:
+        archivo.readline()
+
+        for linea in archivo:
+            datos = linea.strip().split(",")
+            dni = datos[0]
+
+            todos[dni] = {
+                "dni": dni,
+                "legajo": int(datos[1]),
+                "nombre": datos[2],
+                "apellido": datos[3]
+            }
+
+    return todos
 
 def crear_estudiante(dni, nombre, apellido):
     ## VALIDAMOS EL FORMATO CON REGEX
@@ -81,7 +99,7 @@ def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
     if not validar_nombre_apellido(nuevo_nombre) or not validar_nombre_apellido(nuevo_apellido):
         return False, "Error: El nombre y apellido solo pueden contener letras."
 
-    if dni not in estudiantes:
+    if buscar_estudiante_csv(dni) is None:
         return False, f"Estudiante con DNI {dni} no encontrado."
 
     nombre_formateado = formatear_nombre(nuevo_nombre)
