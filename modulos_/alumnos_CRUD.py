@@ -5,6 +5,9 @@ from datos_generales.persistencia import (
     agregar_estudiante_csv,
     modificar_estudiante_csv,
     eliminar_estudiante_csv,
+    buscar_estudiante_csv,
+    obtener_siguiente_legajo_csv,
+    ARCHIVO_ESTUDIANTES,
     guardar_materias
 )
 
@@ -41,25 +44,24 @@ def crear_estudiante(dni, nombre, apellido):
     apellido = formatear_nombre(apellido)
 
     # VERIFICAR SI EL DNI YA ESTÁ REGISTRADO
-    if dni in estudiantes:
+    if buscar_estudiante_csv(dni) is not None:
        return False, f"El estudiante con DNI {dni} ya está registrado."
 
     ## Slicing para usuario
     usuario_generado = (nombre[0:1] + apellido).lower().replace(" ", "")
-    legajo = len(estudiantes) + 1 
+    legajo = obtener_siguiente_legajo_csv()
 
     # Guardamos en el diccionario de memoria
-    estudiantes[dni] = {
+    estudiante = {
         "dni": dni,
         "legajo": legajo,
         "nombre": nombre,
         "apellido": apellido,
         "usuario": usuario_generado
     }
-
     try:
         # Llamamos a persistencia para que actualice el CSV
-        agregar_estudiante_csv(dni, estudiantes[dni])
+        agregar_estudiante_csv(dni, estudiante)
         return True, f"Estudiante {nombre} registrado con éxito."
     except Exception as e:
         return False, f"Error al guardar los datos: {e}"
@@ -67,10 +69,12 @@ def crear_estudiante(dni, nombre, apellido):
 
 # ENCONTRAR ESTUDIANTE
 def buscar_estudiante_por_dni(dni):
-    if dni in estudiantes:
-        return True, estudiantes[dni]
-    return False, "Estudiante no encontrado."
+    estudiante = buscar_estudiante_csv(dni)
 
+    if estudiante is not None:
+        return True, estudiante
+
+    return False, "Estudiante no encontrado."
 
 # UPDATE Estudiante
 def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
@@ -91,21 +95,13 @@ def modificar_datos_estudiante(dni, nuevo_nombre, nuevo_apellido):
         if not encontrado:
             return False, f"Estudiante con DNI {dni} no encontrado."
 
-        estudiantes[dni]["nombre"] = nombre_formateado
-        estudiantes[dni]["apellido"] = apellido_formateado
-        estudiantes[dni]["usuario"] = (
-            estudiantes[dni]["nombre"][0:1]
-            + estudiantes[dni]["apellido"]
-        ).lower().replace(" ", "")
-
         return True, f"Datos del DNI {dni} actualizados con éxito."
 
     except Exception as error:
         return False, f"Error al guardar los datos: {error}"
 # DELETE Estudiante
 def eliminar_estudiante(dni_borrar):
-    if dni_borrar not in estudiantes:
-        return False, f"Estudiante con DNI {dni_borrar} no encontrado."
+   
 
     try:
         encontrado = eliminar_estudiante_csv(dni_borrar)
@@ -113,8 +109,8 @@ def eliminar_estudiante(dni_borrar):
         if not encontrado:
             return False, f"Estudiante con DNI {dni_borrar} no encontrado en el CSV."
 
-        del estudiantes[dni_borrar]
-
+        if dni_borrar in estudiantes:
+            del estudiantes[dni_borrar]
         for materia in materias.values():
             materia["alumnos"] = [
                 alumno for alumno in materia["alumnos"]
@@ -126,11 +122,26 @@ def eliminar_estudiante(dni_borrar):
 
     except Exception as error:
         return False, f"Error al guardar los datos: {error}"
-        
+
 def filtrar_estudiantes_por_apellido(letra_inicial):
-    """Devuelve una lista de alumnos cuyo apellido inicia con una letra específica."""
-    todos = list(estudiantes.values())
+    if not ARCHIVO_ESTUDIANTES.exists():
+        return []
+
     letra = letra_inicial.lower()
-    filtrados = list(filter(lambda est: est["apellido"][0].lower() == letra, todos))
-    nombres_completos = list(map(lambda est: f"{est['apellido']}, {est['nombre']}", filtrados))
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as archivo:
+        archivo.readline()
+
+        lineas_filtradas = filter(
+            lambda linea: linea.strip().split(",")[3][0].lower() == letra,
+            archivo
+        )
+
+        nombres_completos = list(
+            map(
+                lambda linea: f"{linea.strip().split(',')[3]}, {linea.strip().split(',')[2]}",
+                lineas_filtradas
+            )
+        )
+
     return nombres_completos

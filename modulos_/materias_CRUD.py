@@ -1,8 +1,8 @@
 #Crear, Leer, Actualizar y Borrar (CRUD) de materias
 
 
-from datos_generales.memoria import materias, estudiantes
-from datos_generales.persistencia import guardar_materias
+from datos_generales.memoria import materias
+from datos_generales.persistencia import cargar_datos, ARCHIVO_ESTUDIANTES
 def crear_materia(nombre):
     nombre = nombre.strip().capitalize()
     if nombre in materias:
@@ -39,8 +39,8 @@ def eliminar_materia(nombre):
 def agregar_alumno_materia(nombre_materia, dni):
     #BUSCAMOS SI EL ESTUDIANTE EXISTE
     #¿DNI existe en estudiantes?
-    if dni not in estudiantes:
-        return False, "El estudiante no está registrado."
+    if buscar_estudiante_csv(dni) is None:  
+      return False, "El estudiante no está registrado."
     if nombre_materia not in materias:
         return False, "Materia no encontrada."
     
@@ -71,8 +71,7 @@ def obtener_alumnos_materia(nombre_materia):
 
     for alumno in alumnos_materia:
         dni = alumno["dni"]
-        estudiante = estudiantes[dni]
-
+        estudiante = buscar_estudiante_csv(dni) 
         alumno_mostrado = {
             "dni": dni,
             "legajo": estudiante["legajo"],

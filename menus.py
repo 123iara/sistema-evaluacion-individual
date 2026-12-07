@@ -3,7 +3,7 @@
 
 
 from login_general.login import verificar_credenciales, obtener_rol
-from datos_generales.persistencia import cargar_datos
+from datos_generales.persistencia import cargar_datos, ARCHIVO_ESTUDIANTES
 from modulos_.alumnos_CRUD import crear_estudiante, obtener_todos_estudiantes, buscar_estudiante_por_dni, modificar_datos_estudiante, eliminar_estudiante, filtrar_estudiantes_por_apellido
 from modulos_.materias_CRUD import crear_materia, listar_materias, modificar_materia, eliminar_materia, agregar_alumno_materia, obtener_alumnos_materia
 from modulos_.notas_CRUD import agregar_nota, obtener_notas, modificar_nota, eliminar_nota
@@ -112,12 +112,27 @@ def registrar_estudiante():
 
 def listar_estudiantes():
     print("\033[34m------- LISTA DE ESTUDIANTES -------\033[0m")
-    estudiantes = obtener_todos_estudiantes()
-    if not estudiantes:
-         print("No hay estudiantes registrados.")
-    else:
-        for dni, estudiante in estudiantes.items():
-            print("Legajo:", estudiante["legajo"], "| DNI:", dni, "| Nombre:", estudiante["nombre"], estudiante["apellido"])
+
+    if not ARCHIVO_ESTUDIANTES.exists():
+        print("No hay estudiantes registrados.")
+        return
+
+    hay_estudiantes = False
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as archivo:
+        archivo.readline()
+
+        for linea in archivo:
+            datos = linea.strip().split(",")
+            print(
+                "Legajo:", datos[1],
+                "| DNI:", datos[0],
+                "| Nombre:", datos[2], datos[3]
+            )
+            hay_estudiantes = True
+
+    if not hay_estudiantes:
+        print("No hay estudiantes registrados.")
 
 
 def mostrar_matriz_notas():

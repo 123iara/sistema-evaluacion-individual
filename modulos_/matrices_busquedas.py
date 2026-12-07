@@ -1,7 +1,6 @@
 
 from datos_generales.memoria import materias
-from datos_generales.memoria import estudiantes #Lo usamos para REFERENCIAR a los alumnos y sus datos 
-
+from datos_generales.persistencia import buscar_estudiante_csv
 
 def crear_matriz_notas():
     matriz = []
@@ -17,8 +16,9 @@ def crear_matriz_notas():
             dni = alumno["dni"]
 
             # No copiamos los datos, los referenciamos usando el DNI
-            if dni in estudiantes:
-                datos_est = estudiantes[dni]
+            datos_est = buscar_estudiante_csv(dni)
+
+            if datos_est is not None:
                 apellido_est = datos_est["apellido"]
                 nombre_est = datos_est["nombre"]
             else:

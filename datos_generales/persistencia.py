@@ -1,12 +1,9 @@
 """Lectura y escritura de los datos del sistema en CSV y JSON."""
-
-import csv
 import json
 import os
 from pathlib import Path
 
-from datos_generales.memoria import ROLES, estudiantes, materias
-
+from datos_generales.memoria import ROLES, materias
 
 CARPETA_DATOS = Path(__file__).resolve().parent.parent / "datos"
 ARCHIVO_ESTUDIANTES = CARPETA_DATOS / "estudiantes.csv"
@@ -78,8 +75,45 @@ def eliminar_estudiante_csv(dni):
         os.remove(archivo_auxiliar)
 
     return encontrado
-    
-def guardar_datos():
+
+def buscar_estudiante_csv(dni):
+    if not ARCHIVO_ESTUDIANTES.exists():
+        return None
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as archivo:
+        archivo.readline()
+
+        for linea in archivo:
+            datos = linea.strip().split(",")
+
+            if datos[0] == dni:
+                return {
+                    "dni": datos[0],
+                    "legajo": int(datos[1]),
+                    "nombre": datos[2],
+                    "apellido": datos[3]
+                }
+
+    return None
+def obtener_siguiente_legajo_csv():
+    if not ARCHIVO_ESTUDIANTES.exists():
+        return 1
+
+    legajo_mayor = 0
+
+    with open(ARCHIVO_ESTUDIANTES, "r", encoding="utf-8") as archivo:
+        archivo.readline()
+
+        for linea in archivo:
+            datos = linea.strip().split(",")
+            legajo = int(datos[1])
+
+            if legajo > legajo_mayor:
+                legajo_mayor = legajo
+
+    return legajo_mayor + 1
+
+def guardar_materias():
     """Guarda estudiantes en CSV y cursadas/notas y roles en JSON."""
     try:
         CARPETA_DATOS.mkdir(exist_ok=True)
@@ -118,7 +152,7 @@ def guardar_materias():
             alumnos_actualizados = []
 
             for alumno in materia["alumnos"]:
-                if alumno["dni"] in estudiantes:
+                if buscar_estudiante_csv(alumno["dni"]) is not None:
                     alumno_actualizado = {
                         "dni": alumno["dni"],
                         "notas": alumno["notas"]
@@ -145,15 +179,6 @@ def guardar_materias():
 def cargar_datos():
     """Restaura los archivos disponibles."""
     try:
-        if ARCHIVO_ESTUDIANTES.exists():
-            with ARCHIVO_ESTUDIANTES.open("r", newline="", encoding="utf-8") as archivo:
-                for fila in csv.DictReader(archivo):
-                    estudiantes[fila["dni"]] = {
-                        "legajo": int(fila["legajo"]),
-                        "nombre": fila["nombre"],
-                        "apellido": fila["apellido"],
-                    }
-
         if ARCHIVO_MATERIAS.exists():
             with ARCHIVO_MATERIAS.open("r", encoding="utf-8") as archivo:
                 materias.update(json.load(archivo))
